@@ -56,10 +56,11 @@ Create 5 MCQ quiz questions and 6 flashcards.${
     }
   }
 
-      const models = [
+       const models = [
     "gemini-3.5-flash-lite",
-    "gemini-3.5-flash-lite"
+    "gemini-3.8-flash"
   ];
+
 
 
 
