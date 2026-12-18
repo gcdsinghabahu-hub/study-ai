@@ -3,8 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StudyAI - Free AI PDF to Notes, Quiz & Flashcards</title>
-  <meta name="description" content="Free AI study assistant. Upload any PDF or paste notes to instantly generate summaries, MCQ quizzes, and flashcards in 5 languages." />
+  <title>StudyAI - Free AI PDF to Study Notes, MCQ Quiz & Flashcard Generator</title>
+  <meta name="description" content="Turn any PDF or lecture notes into structured study notes, interactive MCQ quizzes, and flashcards for free. Supports English, Sinhala, Spanish, German, and Hindi." />
+  <meta name="keywords" content="AI study notes, PDF to quiz, flashcard generator, free study tool, AI exam prep, PDF summarizer, Sinhala study AI" />
+  <meta name="robots" content="index, follow" />
+  <!-- Open Graph / Social SEO -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="StudyAI - Free AI PDF to Notes, Quiz & Flashcards" />
+  <meta property="og:description" content="Upload any PDF or paste study text to instantly generate summaries, MCQ quizzes, and flashcards in 5 languages. 100% Free, no login required." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="StudyAI - Free AI Study Assistant" />
+  <meta name="twitter:description" content="Convert PDFs into Notes, Quizzes & Flashcards instantly in 5 languages." />
+
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
@@ -20,20 +30,25 @@
   <!-- Header -->
   <header class="border-b border-slate-800 bg-slate-900/70 backdrop-blur sticky top-0 z-10">
     <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
-      <div class="flex items-center gap-2">
+      <a href="index.html" class="flex items-center gap-2">
         <span class="bg-indigo-600 text-white font-bold px-2.5 py-1 rounded-lg text-sm">AI</span>
-        <h1 class="text-xl font-bold tracking-tight">StudyAI <span class="text-xs font-normal text-indigo-400">100% Free</span></h1>
-      </div>
-      <div class="text-xs text-slate-400">PDF &rarr; Notes &bull; Quiz &bull; Flashcards</div>
+        <span class="text-xl font-bold tracking-tight">StudyAI <span class="text-xs font-normal text-indigo-400">100% Free</span></span>
+      </a>
+      <nav class="flex items-center gap-4 text-xs sm:text-sm text-slate-300">
+        <a href="#how-it-works" class="hidden sm:inline hover:text-white transition">How It Works</a>
+        <a href="#faq" class="hidden sm:inline hover:text-white transition">FAQ</a>
+        <a href="about.html" class="hover:text-white transition">About</a>
+        <a href="contact.html" class="hover:text-white transition">Contact</a>
+      </nav>
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto px-4 py-8 space-y-6 flex-1 w-full">
+  <main class="max-w-5xl mx-auto px-4 py-8 space-y-10 flex-1 w-full">
 
     <!-- Hero -->
     <div class="text-center space-y-2 pb-2">
-      <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">Turn Any PDF into Study Notes, Quizzes & Flashcards</h2>
-      <p class="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto">No login required. 100% Free. Supports English, Sinhala, Spanish, German & Hindi.</p>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">Turn Any PDF into Study Notes, Quizzes & Flashcards</h1>
+      <p class="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto">No login required. 100% Free AI study assistant supporting English, Sinhala, Spanish, German & Hindi.</p>
     </div>
 
     <!-- Input Card -->
@@ -41,7 +56,7 @@
       <div class="grid md:grid-cols-2 gap-4">
         <!-- PDF Upload -->
         <div>
-          <label class="block text-sm font-medium text-slate-300 mb-1">Upload PDF File</label>
+          <label for="pdfInput" class="block text-sm font-medium text-slate-300 mb-1">Upload PDF File</label>
           <input id="pdfInput" type="file" accept=".pdf"
             class="w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 bg-slate-950 border border-slate-700 rounded-xl p-1.5 cursor-pointer" />
           <p id="pdfStatus" class="text-xs text-slate-400 mt-1">No PDF selected yet (up to 15 pages).</p>
@@ -49,7 +64,7 @@
 
         <!-- Output Language -->
         <div>
-          <label class="block text-sm font-medium text-slate-300 mb-1">Output Language (5 Languages)</label>
+          <label for="languageSelect" class="block text-sm font-medium text-slate-300 mb-1">Output Language (5 Languages)</label>
           <select id="languageSelect"
             class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
             <option value="English">English</option>
@@ -63,7 +78,7 @@
 
       <!-- Or Paste Text -->
       <div>
-        <label class="block text-sm font-medium text-slate-300 mb-1">Or Paste Study Notes / Text Directly</label>
+        <label for="textInput" class="block text-sm font-medium text-slate-300 mb-1">Or Paste Study Notes / Text Directly</label>
         <textarea id="textInput" rows="4" placeholder="Paste any lecture notes, paragraph, or article here..."
           class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm focus:outline-none focus:border-indigo-500"></textarea>
       </div>
@@ -80,14 +95,12 @@
 
     <!-- Results Section -->
     <section id="resultsSection" class="hidden space-y-6">
-      <!-- Tabs -->
       <div class="flex gap-2 border-b border-slate-800 pb-3">
         <button onclick="switchTab('notes')" id="tab-notes" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white">Study Notes</button>
         <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">MCQ Quiz</button>
         <button onclick="switchTab('flashcards')" id="tab-flashcards" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Flashcards</button>
       </div>
 
-      <!-- Notes Panel -->
       <div id="panel-notes" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
         <h2 id="notesTitle" class="text-2xl font-bold text-indigo-400"></h2>
         <p id="notesSummary" class="text-slate-300 leading-relaxed"></p>
@@ -97,22 +110,65 @@
         </div>
       </div>
 
-      <!-- Quiz Panel -->
       <div id="panel-quiz" class="hidden space-y-4">
         <div id="quizContainer" class="space-y-4"></div>
       </div>
 
-      <!-- Flashcards Panel -->
       <div id="panel-flashcards" class="hidden">
         <p class="text-xs text-slate-400 mb-3">Click any card to flip and see the answer.</p>
         <div id="flashcardsContainer" class="grid sm:grid-cols-2 gap-4"></div>
       </div>
     </section>
 
+    <!-- SEO & AdSense Value Content: How It Works -->
+    <section id="how-it-works" class="pt-4 space-y-6">
+      <h2 class="text-2xl font-bold text-white text-center">How StudyAI Helps You Learn Faster</h2>
+      <div class="grid md:grid-cols-3 gap-4">
+        <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-2">
+          <h3 class="font-semibold text-indigo-400">1. Instant PDF Extraction</h3>
+          <p class="text-sm text-slate-400">Upload lecture slides, textbook chapters, or research PDFs. Text is read directly in your browser for speed and privacy—your PDF file is never stored on our servers.</p>
+        </div>
+        <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-2">
+          <h3 class="font-semibold text-indigo-400">2. Active Recall Quizzes</h3>
+          <p class="text-sm text-slate-400">Passive reading is slow. StudyAI automatically builds multiple-choice questions with instant explanations so you can test your understanding before exams.</p>
+        </div>
+        <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-2">
+          <h3 class="font-semibold text-indigo-400">3. Multilingual Flashcards</h3>
+          <p class="text-sm text-slate-400">Study in the language you understand best. Upload English notes and generate summaries, quizzes, and interactive flip flashcards in Sinhala, Spanish, German, or Hindi.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Section (Great for SEO & AdSense) -->
+    <section id="faq" class="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 space-y-4">
+      <h2 class="text-xl font-bold text-white">Frequently Asked Questions</h2>
+      <div class="space-y-3 text-sm">
+        <div>
+          <h3 class="font-semibold text-slate-200">Is StudyAI completely free to use?</h3>
+          <p class="text-slate-400">Yes. StudyAI is 100% free with no account registration or credit card required.</p>
+        </div>
+        <div>
+          <h3 class="font-semibold text-slate-200">Are my uploaded PDF files saved?</h3>
+          <p class="text-slate-400">No. PDF text extraction happens locally inside your web browser. We do not store your documents or personal study notes.</p>
+        </div>
+        <div>
+          <h3 class="font-semibold text-slate-200">Can I translate English lecture notes into Sinhala or Spanish?</h3>
+          <p class="text-slate-400">Yes! Simply upload your English PDF or paste your notes, select your preferred Output Language from the dropdown, and click Generate.</p>
+        </div>
+      </div>
+    </section>
+
   </main>
 
-  <footer class="border-t border-slate-800 py-5 text-center text-xs text-slate-500">
-    StudyAI &bull; Free AI Study Assistant for Students Worldwide
+  <footer class="border-t border-slate-800 py-6 text-center text-xs text-slate-400 space-y-2">
+    <div class="flex flex-wrap justify-center gap-4">
+      <a href="index.html" class="hover:text-white transition">Home</a>
+      <a href="about.html" class="hover:text-white transition">About Us</a>
+      <a href="privacy.html" class="hover:text-white transition">Privacy Policy</a>
+      <a href="terms.html" class="hover:text-white transition">Terms of Service</a>
+      <a href="contact.html" class="hover:text-white transition">Contact Us</a>
+    </div>
+    <p class="text-slate-500">&copy; 2026 StudyAI. Free AI Study Assistant for Students Worldwide.</p>
   </footer>
 
   <script>
