@@ -3,17 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StudyAI - Free AI PDF to Study Notes, MCQ Quiz & Flashcard Generator</title>
-  <meta name="description" content="Turn any PDF or lecture notes into structured study notes, interactive MCQ quizzes, and flashcards for free. Supports English, Sinhala, Spanish, German, and Hindi." />
-  <meta name="keywords" content="AI study notes, PDF to quiz, flashcard generator, free study tool, AI exam prep, PDF summarizer, Sinhala study AI" />
+  <title>StudyAI - Free AI PDF & Book Photo to Study Notes, MCQ Quiz & Flashcards</title>
+  <meta name="description" content="Turn any PDF, book page photos, or lecture notes into structured study notes, interactive MCQ quizzes, and flashcards for free. Supports English, Sinhala, Spanish, German, and Hindi." />
+  <meta name="keywords" content="AI study notes, PDF to quiz, book photo to notes, flashcard generator, free study tool, AI exam prep, PDF summarizer, Sinhala study AI" />
   <meta name="robots" content="index, follow" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#4f46e5" />
+
   <!-- Open Graph / Social SEO -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="StudyAI - Free AI PDF to Notes, Quiz & Flashcards" />
-  <meta property="og:description" content="Upload any PDF or paste study text to instantly generate summaries, MCQ quizzes, and flashcards in 5 languages. 100% Free, no login required." />
+  <meta property="og:title" content="StudyAI - Free AI PDF & Book Photo to Notes, Quiz & Flashcards" />
+  <meta property="og:description" content="Upload any PDF, up to 10 book photos, or paste study text to instantly generate summaries, MCQ quizzes, and flashcards in 5 languages. 100% Free, no login required." />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="StudyAI - Free AI Study Assistant" />
-  <meta name="twitter:description" content="Convert PDFs into Notes, Quizzes & Flashcards instantly in 5 languages." />
+  <meta name="twitter:description" content="Convert PDFs and Book Photos into Notes, Quizzes & Flashcards instantly in 5 languages." />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -47,7 +50,7 @@
 
     <!-- Hero -->
     <div class="text-center space-y-2 pb-2">
-      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">Turn Any PDF into Study Notes, Quizzes & Flashcards</h1>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">Turn PDFs & Book Photos into Study Notes, Quizzes & Flashcards</h1>
       <p class="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto">No login required. 100% Free AI study assistant supporting English, Sinhala, Spanish, German & Hindi.</p>
     </div>
 
@@ -62,18 +65,32 @@
           <p id="pdfStatus" class="text-xs text-slate-400 mt-1">No PDF selected yet (up to 15 pages).</p>
         </div>
 
-        <!-- Output Language -->
+        <!-- Book Photos Upload (Up to 10 Pages) -->
         <div>
-          <label for="languageSelect" class="block text-sm font-medium text-slate-300 mb-1">Output Language (5 Languages)</label>
-          <select id="languageSelect"
-            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
-            <option value="English">English</option>
-            <option value="Sinhala">සිංහල (Sinhala)</option>
-            <option value="Spanish">Español (Spanish)</option>
-            <option value="German">Deutsch (German)</option>
-            <option value="Hindi">हिन्दी (Hindi)</option>
-          </select>
+          <div class="flex items-center justify-between mb-1">
+            <label for="photoInput" class="block text-sm font-medium text-slate-300">Upload Book Photos (Up to 10 Pages)</label>
+            <button type="button" id="clearPhotosBtn" onclick="clearPhotos()" class="hidden text-xs text-red-400 hover:text-red-300">Clear</button>
+          </div>
+          <input id="photoInput" type="file" accept="image/*" multiple
+            class="w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-500 bg-slate-950 border border-slate-700 rounded-xl p-1.5 cursor-pointer" />
+          <p id="photoStatus" class="text-xs text-slate-400 mt-1">Select up to 10 photos of textbook or handwritten pages.</p>
         </div>
+      </div>
+
+      <!-- Photo Previews -->
+      <div id="photoPreviewContainer" class="hidden flex flex-wrap gap-2 pt-1"></div>
+
+      <!-- Output Language -->
+      <div>
+        <label for="languageSelect" class="block text-sm font-medium text-slate-300 mb-1">Output Language (5 Languages)</label>
+        <select id="languageSelect"
+          class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
+          <option value="English">English</option>
+          <option value="Sinhala">සිංහල (Sinhala)</option>
+          <option value="Spanish">Español (Spanish)</option>
+          <option value="German">Deutsch (German)</option>
+          <option value="Hindi">हिन्दी (Hindi)</option>
+        </select>
       </div>
 
       <!-- Or Paste Text -->
@@ -125,8 +142,8 @@
       <h2 class="text-2xl font-bold text-white text-center">How StudyAI Helps You Learn Faster</h2>
       <div class="grid md:grid-cols-3 gap-4">
         <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-2">
-          <h3 class="font-semibold text-indigo-400">1. Instant PDF Extraction</h3>
-          <p class="text-sm text-slate-400">Upload lecture slides, textbook chapters, or research PDFs. Text is read directly in your browser for speed and privacy—your PDF file is never stored on our servers.</p>
+          <h3 class="font-semibold text-indigo-400">1. PDF & Book Photo Reader</h3>
+          <p class="text-sm text-slate-400">Upload lecture PDFs or snap up to 10 photos of textbook or handwritten pages. Files are processed quickly for speed and privacy—nothing is stored on our servers.</p>
         </div>
         <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-2">
           <h3 class="font-semibold text-indigo-400">2. Active Recall Quizzes</h3>
@@ -134,12 +151,12 @@
         </div>
         <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-2">
           <h3 class="font-semibold text-indigo-400">3. Multilingual Flashcards</h3>
-          <p class="text-sm text-slate-400">Study in the language you understand best. Upload English notes and generate summaries, quizzes, and interactive flip flashcards in Sinhala, Spanish, German, or Hindi.</p>
+          <p class="text-sm text-slate-400">Study in the language you understand best. Upload English notes or book photos and generate summaries, quizzes, and flip flashcards in Sinhala, Spanish, German, or Hindi.</p>
         </div>
       </div>
     </section>
 
-    <!-- FAQ Section (Great for SEO & AdSense) -->
+    <!-- FAQ Section -->
     <section id="faq" class="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 space-y-4">
       <h2 class="text-xl font-bold text-white">Frequently Asked Questions</h2>
       <div class="space-y-3 text-sm">
@@ -148,12 +165,12 @@
           <p class="text-slate-400">Yes. StudyAI is 100% free with no account registration or credit card required.</p>
         </div>
         <div>
-          <h3 class="font-semibold text-slate-200">Are my uploaded PDF files saved?</h3>
-          <p class="text-slate-400">No. PDF text extraction happens locally inside your web browser. We do not store your documents or personal study notes.</p>
+          <h3 class="font-semibold text-slate-200">Can I upload photos of my textbook or handwritten notes?</h3>
+          <p class="text-slate-400">Yes! You can select up to 10 book page photos at once, and StudyAI will read them to create notes, MCQ quizzes, and flashcards.</p>
         </div>
         <div>
           <h3 class="font-semibold text-slate-200">Can I translate English lecture notes into Sinhala or Spanish?</h3>
-          <p class="text-slate-400">Yes! Simply upload your English PDF or paste your notes, select your preferred Output Language from the dropdown, and click Generate.</p>
+          <p class="text-slate-400">Yes! Simply upload your English PDF or book photos, select your preferred Output Language from the dropdown, and click Generate.</p>
         </div>
       </div>
     </section>
@@ -175,7 +192,9 @@
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
     let extractedPdfText = "";
+    let uploadedImages = [];
 
+    // PDF Upload Handler
     document.getElementById("pdfInput").addEventListener("change", async (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -198,6 +217,84 @@
       }
     });
 
+    // Compress image in browser so 10 photos stay fast & under Vercel's 4.5MB limit
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const maxDim = 1200;
+            let width = img.width;
+            let height = img.height;
+
+            if (width > height && width > maxDim) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else if (height > maxDim) {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+            const base64Data = dataUrl.split(",")[1];
+            resolve({ mimeType: "image/jpeg", data: base64Data, preview: dataUrl });
+          };
+          img.onerror = reject;
+          img.src = event.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Book Photos Upload Handler (Up to 10 Pages)
+    document.getElementById("photoInput").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files).slice(0, 10);
+      if (files.length === 0) return;
+
+      const status = document.getElementById("photoStatus");
+      const previewContainer = document.getElementById("photoPreviewContainer");
+      const clearBtn = document.getElementById("clearPhotosBtn");
+
+      status.textContent = `Optimizing ${files.length} photo(s)...`;
+      uploadedImages = [];
+      previewContainer.innerHTML = "";
+
+      try {
+        for (const file of files) {
+          const compressed = await compressImage(file);
+          uploadedImages.push({ mimeType: compressed.mimeType, data: compressed.data });
+
+          const imgEl = document.createElement("img");
+          imgEl.src = compressed.preview;
+          imgEl.className = "w-14 h-16 object-cover rounded-lg border border-slate-700";
+          previewContainer.appendChild(imgEl);
+        }
+
+        previewContainer.classList.remove("hidden");
+        clearBtn.classList.remove("hidden");
+        status.textContent = `Ready: ${uploadedImages.length} book page photo(s) loaded (max 10).`;
+      } catch (err) {
+        status.textContent = "Error processing photos: " + err.message;
+      }
+    });
+
+    function clearPhotos() {
+      uploadedImages = [];
+      document.getElementById("photoInput").value = "";
+      document.getElementById("photoPreviewContainer").innerHTML = "";
+      document.getElementById("photoPreviewContainer").classList.add("hidden");
+      document.getElementById("clearPhotosBtn").classList.add("hidden");
+      document.getElementById("photoStatus").textContent = "Select up to 10 photos of textbook or handwritten pages.";
+    }
+
     function showStatus(msg, isError = false) {
       const el = document.getElementById("statusMsg");
       el.classList.remove("hidden", "bg-red-950/60", "text-red-300", "bg-indigo-950/60", "text-indigo-300");
@@ -210,18 +307,24 @@
       const language = document.getElementById("languageSelect").value;
       const sourceText = (extractedPdfText || pastedText).slice(0, 25000);
 
-      if (!sourceText) return showStatus("Please upload a PDF or paste some study text first.", true);
+      if (!sourceText && uploadedImages.length === 0) {
+        return showStatus("Please upload a PDF, select book photos, or paste some study text first.", true);
+      }
 
       const btn = document.getElementById("generateBtn");
       btn.disabled = true;
       btn.textContent = "Generating with AI...";
-      showStatus("AI is creating your study notes, quiz, and flashcards in " + language + "...");
+      showStatus("AI is reading your material and creating notes, quiz & flashcards in " + language + "...");
 
       try {
         const res = await fetch("/api/generate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ sourceText, language })
+          body: JSON.stringify({
+            sourceText,
+            images: uploadedImages,
+            language
+          })
         });
 
         const data = await res.json();
@@ -301,6 +404,13 @@
         btn.className = t === tab
           ? "tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white"
           : "tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700";
+      });
+    }
+
+    // Register PWA Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js');
       });
     }
   </script>
