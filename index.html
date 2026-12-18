@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyAI - Free AI PDF to Notes, Quiz & Flashcards</title>
+  <meta name="description" content="Free AI study assistant. Upload any PDF or paste notes to instantly generate summaries, MCQ quizzes, and flashcards in 5 languages." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    .perspective { perspective: 1000px; }
+    .flip-card-inner { transition: transform 0.5s; transform-style: preserve-3d; }
+    .flipped .flip-card-inner { transform: rotateY(180deg); }
+    .flip-card-front, .flip-card-back { backface-visibility: hidden; }
+    .flip-card-back { transform: rotateY(180deg); }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans flex flex-col">
+
+  <!-- Header -->
+  <header class="border-b border-slate-800 bg-slate-900/70 backdrop-blur sticky top-0 z-10">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="bg-indigo-600 text-white font-bold px-2.5 py-1 rounded-lg text-sm">AI</span>
+        <h1 class="text-xl font-bold tracking-tight">StudyAI <span class="text-xs font-normal text-indigo-400">100% Free</span></h1>
+      </div>
+      <div class="text-xs text-slate-400">PDF &rarr; Notes &bull; Quiz &bull; Flashcards</div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-8 space-y-6 flex-1 w-full">
+
+    <!-- Hero -->
+    <div class="text-center space-y-2 pb-2">
+      <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">Turn Any PDF into Study Notes, Quizzes & Flashcards</h2>
+      <p class="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto">No login required. 100% Free. Supports English, Sinhala, Spanish, German & Hindi.</p>
+    </div>
+
+    <!-- Input Card -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5 shadow-xl">
+      <div class="grid md:grid-cols-2 gap-4">
+        <!-- PDF Upload -->
+        <div>
+          <label class="block text-sm font-medium text-slate-300 mb-1">Upload PDF File</label>
+          <input id="pdfInput" type="file" accept=".pdf"
+            class="w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 bg-slate-950 border border-slate-700 rounded-xl p-1.5 cursor-pointer" />
+          <p id="pdfStatus" class="text-xs text-slate-400 mt-1">No PDF selected yet (up to 15 pages).</p>
+        </div>
+
+        <!-- Output Language -->
+        <div>
+          <label class="block text-sm font-medium text-slate-300 mb-1">Output Language (5 Languages)</label>
+          <select id="languageSelect"
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
+            <option value="English">English</option>
+            <option value="Sinhala">සිංහල (Sinhala)</option>
+            <option value="Spanish">Español (Spanish)</option>
+            <option value="German">Deutsch (German)</option>
+            <option value="Hindi">हिन्दी (Hindi)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Or Paste Text -->
+      <div>
+        <label class="block text-sm font-medium text-slate-300 mb-1">Or Paste Study Notes / Text Directly</label>
+        <textarea id="textInput" rows="4" placeholder="Paste any lecture notes, paragraph, or article here..."
+          class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm focus:outline-none focus:border-indigo-500"></textarea>
+      </div>
+
+      <!-- Generate Button -->
+      <button id="generateBtn" onclick="generateStudyPack()"
+        class="w-full bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] transition text-white font-semibold py-3 rounded-xl shadow-lg shadow-indigo-600/20">
+        Generate Notes, Quiz & Flashcards
+      </button>
+
+      <!-- Loading / Error -->
+      <div id="statusMsg" class="hidden text-center text-sm py-2 px-3 rounded-lg"></div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="resultsSection" class="hidden space-y-6">
+      <!-- Tabs -->
+      <div class="flex gap-2 border-b border-slate-800 pb-3">
+        <button onclick="switchTab('notes')" id="tab-notes" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white">Study Notes</button>
+        <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">MCQ Quiz</button>
+        <button onclick="switchTab('flashcards')" id="tab-flashcards" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Flashcards</button>
+      </div>
+
+      <!-- Notes Panel -->
+      <div id="panel-notes" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+        <h2 id="notesTitle" class="text-2xl font-bold text-indigo-400"></h2>
+        <p id="notesSummary" class="text-slate-300 leading-relaxed"></p>
+        <div>
+          <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-400 mb-2">Key Points</h3>
+          <ul id="notesPoints" class="list-disc pl-5 space-y-2 text-slate-200"></ul>
+        </div>
+      </div>
+
+      <!-- Quiz Panel -->
+      <div id="panel-quiz" class="hidden space-y-4">
+        <div id="quizContainer" class="space-y-4"></div>
+      </div>
+
+      <!-- Flashcards Panel -->
+      <div id="panel-flashcards" class="hidden">
+        <p class="text-xs text-slate-400 mb-3">Click any card to flip and see the answer.</p>
+        <div id="flashcardsContainer" class="grid sm:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-800 py-5 text-center text-xs text-slate-500">
+    StudyAI &bull; Free AI Study Assistant for Students Worldwide
+  </footer>
+
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    let extractedPdfText = "";
+
+    document.getElementById("pdfInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const status = document.getElementById("pdfStatus");
+      status.textContent = "Reading PDF...";
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        let fullText = "";
+        const maxPages = Math.min(pdf.numPages, 15);
+        for (let i = 1; i <= maxPages; i++) {
+          const page = await pdf.getPage(i);
+          const content = await page.getTextContent();
+          fullText += content.items.map(item => item.str).join(" ") + "\n";
+        }
+        extractedPdfText = fullText.trim();
+        status.textContent = `Loaded "${file.name}" (${pdf.numPages} pages, ${extractedPdfText.length} characters).`;
+      } catch (err) {
+        status.textContent = "Error reading PDF: " + err.message;
+      }
+    });
+
+    function showStatus(msg, isError = false) {
+      const el = document.getElementById("statusMsg");
+      el.classList.remove("hidden", "bg-red-950/60", "text-red-300", "bg-indigo-950/60", "text-indigo-300");
+      el.classList.add(isError ? "bg-red-950/60" : "bg-indigo-950/60", isError ? "text-red-300" : "text-indigo-300");
+      el.textContent = msg;
+    }
+
+    async function generateStudyPack() {
+      const pastedText = document.getElementById("textInput").value.trim();
+      const language = document.getElementById("languageSelect").value;
+      const sourceText = (extractedPdfText || pastedText).slice(0, 25000);
+
+      if (!sourceText) return showStatus("Please upload a PDF or paste some study text first.", true);
+
+      const btn = document.getElementById("generateBtn");
+      btn.disabled = true;
+      btn.textContent = "Generating with AI...";
+      showStatus("AI is creating your study notes, quiz, and flashcards in " + language + "...");
+
+      try {
+        const res = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sourceText, language })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to generate study pack");
+
+        renderResults(data);
+        document.getElementById("statusMsg").classList.add("hidden");
+      } catch (err) {
+        showStatus("Error: " + err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate Notes, Quiz & Flashcards";
+      }
+    }
+
+    function renderResults(data) {
+      document.getElementById("resultsSection").classList.remove("hidden");
+
+      document.getElementById("notesTitle").textContent = data.title || "Study Notes";
+      document.getElementById("notesSummary").textContent = data.summary || "";
+      document.getElementById("notesPoints").innerHTML = (data.keyPoints || [])
+        .map(p => `<li>${p}</li>`).join("");
+
+      document.getElementById("quizContainer").innerHTML = (data.quiz || []).map((q, qi) => `
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+          <p class="font-semibold text-slate-100">${qi + 1}. ${q.question}</p>
+          <div class="grid gap-2">
+            ${q.options.map((opt, oi) => `
+              <button onclick="checkAnswer(this, ${oi}, ${q.answerIndex}, 'exp-${qi}')"
+                class="text-left px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-indigo-500 text-sm transition">
+                ${opt}
+              </button>
+            `).join("")}
+          </div>
+          <p id="exp-${qi}" class="hidden text-xs text-indigo-300 bg-indigo-950/40 p-3 rounded-xl"></p>
+        </div>
+      `).join("");
+
+      window.quizExplanations = (data.quiz || []).map(q => q.explanation || "");
+
+      document.getElementById("flashcardsContainer").innerHTML = (data.flashcards || []).map(card => `
+        <div onclick="this.classList.toggle('flipped')" class="perspective h-44 cursor-pointer">
+          <div class="flip-card-inner relative w-full h-full">
+            <div class="flip-card-front absolute inset-0 bg-slate-900 border border-slate-700 rounded-2xl p-5 flex flex-col justify-center items-center text-center">
+              <span class="text-[10px] uppercase tracking-widest text-indigo-400 mb-2">Question / Term</span>
+              <p class="font-semibold text-slate-100">${card.front}</p>
+            </div>
+            <div class="flip-card-back absolute inset-0 bg-indigo-950 border border-indigo-500 rounded-2xl p-5 flex flex-col justify-center items-center text-center">
+              <span class="text-[10px] uppercase tracking-widest text-indigo-300 mb-2">Answer</span>
+              <p class="text-sm text-slate-100">${card.back}</p>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      switchTab("notes");
+    }
+
+    function checkAnswer(btn, selected, correct, expId) {
+      const parent = btn.parentElement;
+      const buttons = parent.querySelectorAll("button");
+      buttons.forEach((b, idx) => {
+        b.disabled = true;
+        if (idx === correct) b.classList.add("bg-emerald-900/60", "border-emerald-500", "text-emerald-200");
+        else if (idx === selected) b.classList.add("bg-red-900/60", "border-red-500", "text-red-200");
+      });
+      const expIdx = parseInt(expId.split("-")[1]);
+      const expEl = document.getElementById(expId);
+      expEl.textContent = "Explanation: " + (window.quizExplanations[expIdx] || "");
+      expEl.classList.remove("hidden");
+    }
+
+    function switchTab(tab) {
+      ["notes", "quiz", "flashcards"].forEach(t => {
+        document.getElementById(`panel-${t}`).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        btn.className = t === tab
+          ? "tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white"
+          : "tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700";
+      });
+    }
+  </script>
+</body>
+</html>
