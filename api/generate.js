@@ -36,7 +36,7 @@ Return ONLY valid JSON matching this exact structure:
     { "front": "Term or Question in ${lang}", "back": "Definition or Answer in ${lang}" }
   ]
 }
-Create 5 MCQ quiz questions and 6 flashcards.${
+Create 5 MCQ quiz questions and 25 flashcards.${
     hasText ? `\n\nStudy Material:\n${String(sourceText).slice(0, 25000)}` : ""
   }`;
 
