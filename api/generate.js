@@ -36,7 +36,7 @@ Return ONLY valid JSON matching this exact structure:
     { "front": "Term or Question in ${lang}", "back": "Definition or Answer in ${lang}" }
   ]
 }
-Generate up to 25 multiple-choice quiz questions (aim for 25 if the content allows, each with 4 options) and 25 flashcards. Keep explanations concise.${
+Generate 25 multiple-choice quiz questions (each with 4 options, very short explanations) and 10 flashcards.${
 
     hasText ? `\n\nStudy Material:\n${String(sourceText).slice(0, 25000)}` : ""
   }`;
