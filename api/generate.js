@@ -17,29 +17,33 @@ module.exports = async function handler(req, res) {
   }
 
   const lang = language || "English";
-  const prompt = `You are an expert study assistant. Analyze the provided study material (text and/or book page photos) and generate a complete study pack in ${lang}.
+  const prompt = `You are an expert academic tutor and exam creator. Analyze the provided study material (text and/or book page photos) and generate a complete, highly accurate study pack in ${lang}.
 Read all text, diagrams, and notes from any attached photos carefully.
 Return ONLY valid JSON matching this exact structure:
 {
   "title": "Short clear title in ${lang}",
-  "summary": "A clear 3-4 sentence summary in ${lang}",
-  "keyPoints": ["Point 1", "Point 2", "Point 3", "Point 4", "Point 5"],
+  "summary": "A detailed, comprehensive summary in ${lang} (2 to 3 well-structured paragraphs covering all major concepts, facts, dates, and definitions from the material)",
+  "keyPoints": ["Detailed point 1", "Detailed point 2", "Detailed point 3", "Detailed point 4", "Detailed point 5", "Detailed point 6", "Detailed point 7", "Detailed point 8"],
   "quiz": [
     {
-      "question": "Question text in ${lang}",
+      "question": "Clear, unambiguous question text in ${lang}",
       "options": ["Option A", "Option B", "Option C", "Option D"],
       "answerIndex": 0,
-      "explanation": "Short explanation in ${lang}"
+      "explanation": "Short, factually accurate explanation in ${lang}"
     }
   ],
   "flashcards": [
-    { "front": "Term or Question in ${lang}", "back": "Definition or Answer in ${lang}" }
+    { "front": "Term or Question in ${lang}", "back": "Clear definition or answer in ${lang}" }
   ]
 }
-Generate 25 multiple-choice quiz questions (each with 4 options, very short explanations) and 10 flashcards.${
+STRICT ACCURACY & LANGUAGE RULES:
+1. Base EVERY question, option, and flashcard STRICTLY on the provided study material. Never guess or invent outside facts.
+2. Carefully verify that "answerIndex" (0 for A, 1 for B, 2 for C, 3 for D) points to the EXACT correct option in the "options" array, and that only ONE option is correct.
+3. If the output language is Sinhala (සිංහල), use natural, grammatically correct academic Sinhala (Sri Lankan textbook style). Do NOT use broken literal translations or wrong Sinhala spellings.
+4. Generate 15 multiple-choice quiz questions (each with 4 distinct options) and 15 flashcards. Keep explanations concise.${
+  hasText ? `\n\nStudy Material:\n${String(sourceText).slice(0, 25000)}` : ""
+}`;
 
-    hasText ? `\n\nStudy Material:\n${String(sourceText).slice(0, 25000)}` : ""
-  }`;
 
   const parts = [{ text: prompt }];
 
