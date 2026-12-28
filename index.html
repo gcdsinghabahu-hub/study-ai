@@ -398,49 +398,66 @@
       btn.disabled = true;
       btn.textContent = "Generating with AI...";
       showStatus("AI is reading your material and creating notes, quiz & flashcards in " + language + "...");
-
-       try {
-    const batchSize = 2;
+  try {
+    const batchSize = 3;
     const totalImages = uploadedImages.length;
     const combined = { title: "", summary: "", keyPoints: [], quiz: [], flashcards: [] };
 
+    const fetchWithRetry = async (payload, label) => {
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        const res = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const text = await res.text();
+        let data;
+        try { data = JSON.parse(text); } catch { data = { error: "Server busy or timeout" }; }
+
+        if (res.ok) return data;
+
+        const isBusy = res.status === 429 || res.status === 503 || /high demand|overloaded|busy|timeout|rate/i.test(data.error || "");
+        if (isBusy && attempt < 3) {
+          showStatus(`${label} — Server busy (High demand). Retrying in 5s... (${attempt}/3)`);
+          await new Promise(r => setTimeout(r, 5000));
+          continue;
+        }
+        throw new Error(data.error || `Failed on ${label}`);
+      }
+    };
+
     if (totalImages <= batchSize) {
-      const res = await fetch("/api/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sourceText, images: uploadedImages, language })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to generate study pack");
+      const data = await fetchWithRetry({ sourceText, images: uploadedImages, language }, "Study pack");
       renderResults(data);
     } else {
       const totalBatches = Math.ceil(totalImages / batchSize);
       for (let b = 0; b < totalBatches; b++) {
         const chunk = uploadedImages.slice(b * batchSize, (b + 1) * batchSize);
-        showStatus(`Processing part ${b + 1} of ${totalBatches} (${chunk.length} pages)... Please wait.`);
+        const label = `Part ${b + 1} of ${totalBatches}`;
+        showStatus(`Processing ${label} (${chunk.length} pages)... Please wait.`);
 
-        const res = await fetch("/api/generate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            sourceText: b === 0 ? sourceText : "",
-            images: chunk,
-            language
-          })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || `Failed on part ${b + 1}`);
+        const data = await fetchWithRetry({
+          sourceText: b === 0 ? sourceText : "",
+          images: chunk,
+          language
+        }, label);
 
         if (!combined.title && data.title) combined.title = data.title;
         if (data.summary) combined.summary += (combined.summary ? "\n\n" : "") + data.summary;
         if (Array.isArray(data.keyPoints)) combined.keyPoints.push(...data.keyPoints);
         if (Array.isArray(data.quiz)) combined.quiz.push(...data.quiz);
         if (Array.isArray(data.flashcards)) combined.flashcards.push(...data.flashcards);
+
+        if (b < totalBatches - 1) {
+          showStatus(`Completed ${label}. Cooling down 3s before next part...`);
+          await new Promise(r => setTimeout(r, 3000));
+        }
       }
       renderResults(combined);
     }
 
     document.getElementById("statusMsg").classList.add("hidden");
+
 
       } catch (err) {
         showStatus("Error: " + err.message, true);
