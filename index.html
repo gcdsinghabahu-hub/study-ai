@@ -245,27 +245,54 @@
       }
 
     });
-        async function extractPdfRange() {
+         async function extractPdfRange() {
       if (!window.loadedPdf) return;
       const status = document.getElementById("pdfStatus");
       const total = window.loadedPdf.numPages;
       let start = parseInt(document.getElementById("pdfStartPage").value) || 1;
-      let end = parseInt(document.getElementById("pdfEndPage").value) || Math.min(total, 10);
+      let end = parseInt(document.getElementById("pdfEndPage").value) || Math.min(total, 8);
 
       if (start < 1) start = 1;
       if (end > total) end = total;
       if (start > end) end = start;
+      if (end - start + 1 > 8) {
+        end = start + 7;
+        document.getElementById("pdfEndPage").value = end;
+      }
 
-      status.textContent = `Reading pages ${start} to ${end}...`;
-      let fullText = "";
+      status.textContent = `Converting pages ${start} to ${end} into clear images...`;
+      extractedPdfText = "";
+      uploadedImages = [];
+
       for (let i = start; i <= end; i++) {
         const page = await window.loadedPdf.getPage(i);
-        const content = await page.getTextContent();
-        fullText += content.items.map(item => item.str).join(" ") + "\n";
+        const viewport = page.getViewport({ scale: 1.5 });
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        canvas.width = viewport.width;
+        canvas.height = viewport.height + 36;
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Stamp PDF page number at the top
+        ctx.fillStyle = "#000000";
+        ctx.font = "bold 20px sans-serif";
+        ctx.fillText(`PDF PAGE ${i}`, 16, 26);
+
+        ctx.save();
+        ctx.translate(0, 36);
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        ctx.restore();
+
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.75);
+        const base64 = dataUrl.split(",")[1];
+        uploadedImages.push({ mimeType: "image/jpeg", data: base64 });
       }
-      extractedPdfText = fullText.trim();
-      status.textContent = `Loaded "${window.loadedPdfName}" (Pages ${start}–${end} of ${total}, ${extractedPdfText.length} characters).`;
+
+      status.textContent = `Ready: "${window.loadedPdfName}" (Pages ${start}–${end} of ${total} converted to clear images).`;
     }
+
 
     document.getElementById("pdfStartPage").addEventListener("change", extractPdfRange);
     document.getElementById("pdfEndPage").addEventListener("change", extractPdfRange);
@@ -404,7 +431,11 @@
 
       document.getElementById("quizContainer").innerHTML = (data.quiz || []).map((q, qi) => `
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-          <p class="font-semibold text-slate-100">${qi + 1}. ${q.question}</p>
+              <div class="flex items-start justify-between gap-2">
+        <p class="font-semibold text-slate-100">${qi + 1}. ${q.question}</p>
+        ${q.page ? `<span class="shrink-0 px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 text-xs border border-indigo-500/30">${q.page}</span>` : ""}
+      </div>
+
           <div class="grid gap-2">
             ${q.options.map((opt, oi) => `
               <button onclick="checkAnswer(this, ${oi}, ${q.answerIndex}, 'exp-${qi}')"
