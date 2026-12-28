@@ -105,7 +105,7 @@ STRICT RULES:
       const remaining = 52000 - elapsed;
       if (remaining < 8000) break;
 
-      const perModelTimeout = Math.min(22000, remaining);
+      const perModelTimeout = Math.min(26000, remaining);
 
       try {
         const response = await fetch(
