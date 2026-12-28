@@ -265,6 +265,8 @@
       uploadedImages = [];
 
       for (let i = start; i <= end; i++) {
+             status.textContent = `⏳ Converting page ${i - start + 1} of ${end - start + 1} (PDF Page ${i})... Please wait!`;
+
         const page = await window.loadedPdf.getPage(i);
         const viewport = page.getViewport({ scale: 1.5 });
         const canvas = document.createElement("canvas");
@@ -398,7 +400,7 @@
       showStatus("AI is reading your material and creating notes, quiz & flashcards in " + language + "...");
 
        try {
-    const batchSize = 3;
+    const batchSize = 4;
     const totalImages = uploadedImages.length;
     const combined = { title: "", summary: "", keyPoints: [], quiz: [], flashcards: [] };
 
@@ -453,6 +455,7 @@
 
       document.getElementById("notesTitle").textContent = data.title || "Study Notes";
       document.getElementById("notesSummary").textContent = data.summary || "";
+         document.getElementById("notesSummary").style.whiteSpace = "pre-line";
       document.getElementById("notesPoints").innerHTML = (data.keyPoints || [])
         .map(p => `<li>${p}</li>`).join("");
 
