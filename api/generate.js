@@ -85,7 +85,46 @@ STRICT RULES:
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             contents: [{ parts }],
-                   generationConfig: { responseMimeType: "application/json", temperature: 0.1 }
+                            generationConfig: {
+            responseMimeType: "application/json",
+            temperature: 0.1,
+            maxOutputTokens: 8192,
+            responseSchema: {
+              type: "OBJECT",
+              properties: {
+                title: { type: "STRING" },
+                summary: { type: "STRING" },
+                keyPoints: { type: "ARRAY", items: { type: "STRING" } },
+                quiz: {
+                  type: "ARRAY",
+                  items: {
+                    type: "OBJECT",
+                    properties: {
+                      question: { type: "STRING" },
+                      options: { type: "ARRAY", items: { type: "STRING" } },
+                      answerIndex: { type: "INTEGER" },
+                      explanation: { type: "STRING" },
+                      page: { type: "STRING" }
+                    },
+                    required: ["question", "options", "answerIndex", "explanation", "page"]
+                  }
+                },
+                flashcards: {
+                  type: "ARRAY",
+                  items: {
+                    type: "OBJECT",
+                    properties: {
+                      front: { type: "STRING" },
+                      back: { type: "STRING" }
+                    },
+                    required: ["front", "back"]
+                  }
+                }
+              },
+              required: ["title", "summary", "keyPoints", "quiz", "flashcards"]
+            }
+          }
+
 
           })
         }
