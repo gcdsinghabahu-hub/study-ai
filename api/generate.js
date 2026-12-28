@@ -63,13 +63,10 @@ STRICT ZERO-ERROR RULES:
     }
   }
 
-       const models = [
-    "gemini-3.5-flash-lite",
-    "gemini-3.8-flash"
-  ];
-
-
-
+         const models = [
+      "gemini-3.8-flash",
+      "gemini-3.5-flash-lite"
+    ];
 
   let lastError = "Gemini API request failed";
   let lastStatus = 500;
@@ -83,7 +80,8 @@ STRICT ZERO-ERROR RULES:
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             contents: [{ parts }],
-            generationConfig: { responseMimeType: "application/json" }
+                   generationConfig: { responseMimeType: "application/json", temperature: 0.1 }
+
           })
         }
       );
