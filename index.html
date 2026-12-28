@@ -255,8 +255,8 @@
       if (start < 1) start = 1;
       if (end > total) end = total;
       if (start > end) end = start;
-      if (end - start + 1 > 8) {
-        end = start + 7;
+      if (end - start + 1 > 20) {
+        end = start + 19;
         document.getElementById("pdfEndPage").value = end;
       }
 
@@ -397,22 +397,49 @@
       btn.textContent = "Generating with AI...";
       showStatus("AI is reading your material and creating notes, quiz & flashcards in " + language + "...");
 
-      try {
+       try {
+    const batchSize = 5;
+    const totalImages = uploadedImages.length;
+    const combined = { title: "", summary: "", keyPoints: [], quiz: [], flashcards: [] };
+
+    if (totalImages <= batchSize) {
+      const res = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sourceText, images: uploadedImages, language })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to generate study pack");
+      renderResults(data);
+    } else {
+      const totalBatches = Math.ceil(totalImages / batchSize);
+      for (let b = 0; b < totalBatches; b++) {
+        const chunk = uploadedImages.slice(b * batchSize, (b + 1) * batchSize);
+        showStatus(`Processing part ${b + 1} of ${totalBatches} (${chunk.length} pages)... Please wait.`);
+
         const res = await fetch("/api/generate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            sourceText,
-            images: uploadedImages,
+            sourceText: b === 0 ? sourceText : "",
+            images: chunk,
             language
           })
         });
-
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Failed to generate study pack");
+        if (!res.ok) throw new Error(data.error || `Failed on part ${b + 1}`);
 
-        renderResults(data);
-        document.getElementById("statusMsg").classList.add("hidden");
+        if (!combined.title && data.title) combined.title = data.title;
+        if (data.summary) combined.summary += (combined.summary ? "\n\n" : "") + data.summary;
+        if (Array.isArray(data.keyPoints)) combined.keyPoints.push(...data.keyPoints);
+        if (Array.isArray(data.quiz)) combined.quiz.push(...data.quiz);
+        if (Array.isArray(data.flashcards)) combined.flashcards.push(...data.flashcards);
+      }
+      renderResults(combined);
+    }
+
+    document.getElementById("statusMsg").classList.add("hidden");
+
       } catch (err) {
         showStatus("Error: " + err.message, true);
       } finally {
