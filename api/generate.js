@@ -66,10 +66,10 @@ STRICT RULES:
      }
   
 
-         const models = [
-      "gemini-3.8-flash",
-      "gemini-3.5-flash-lite"
-    ];
+     const models = [
+   "gemini-2.5-flash",
+   "gemini-3.5-flash-lite"
+ ];
 
   let lastError = "Gemini API request failed";
   let lastStatus = 500;
@@ -80,6 +80,8 @@ STRICT RULES:
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
         {
           method: "POST",
+               method: "POST",
+     signal: AbortSignal.timeout(25000),
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             contents: [{ parts }],
