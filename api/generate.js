@@ -17,36 +17,37 @@ module.exports = async function handler(req, res) {
   }
 
   const lang = language || "English";
-  const prompt = `You are a strict, highly accurate Sri Lankan academic examiner. Analyze the provided study material (book page images and/or text) and generate a verified study pack in ${lang}.
-Read all Sinhala/English text, tables, and diagrams from the attached images carefully. Notice the "PDF PAGE X" label at the top of each page image.
+  const prompt = `You are an expert academic tutor and exam creator (like NotebookLM Study Guide). Analyze ALL attached book page photos/text carefully and generate a comprehensive, exam-ready study pack in ${lang}.
 Return ONLY valid JSON matching this exact structure:
 {
-  "title": "Short clear title in ${lang}",
-  "summary": "A detailed, comprehensive summary in ${lang} (2 to 3 well-structured paragraphs covering all major concepts, facts, dates, and definitions strictly from the material)",
-  "keyPoints": ["Detailed point 1", "Detailed point 2", "Detailed point 3", "Detailed point 4", "Detailed point 5", "Detailed point 6", "Detailed point 7", "Detailed point 8"],
+  "title": "Clear chapter/lesson title in ${lang}",
+  "summary": "NotebookLM-style structured short notes covering EVERY page provided. Use clear topic headings with '📌', bullet points with '•', and include ALL important dates, names, terms, causes, effects, and page numbers (e.g., පිටුව 80). Do NOT skip any page.",
+  "keyPoints": [
+    "📌 [Topic / පිටුව X]: Crisp exam-ready short note with exact names/dates",
+    "📌 [Topic / පිටුව Y]: Crisp exam-ready short note with exact names/dates"
+  ],
   "quiz": [
     {
-      "question": "Clear, unambiguous question text in ${lang}",
+      "question": "Clear, unambiguous exam-style question in ${lang}",
       "options": ["Option A", "Option B", "Option C", "Option D"],
       "answerIndex": 0,
-      "page": "පිටුව X (or Page X)",
-      "explanation": "Short, factually accurate explanation quoting the exact fact from that page in ${lang}"
+      "explanation": "1-sentence factual explanation in ${lang}",
+      "page": "පිටුව X"
     }
   ],
   "flashcards": [
-    { "front": "Term or Question in ${lang}", "back": "Clear definition or answer in ${lang}" }
+    { "front": "Key Term or Date in ${lang}", "back": "Exact short definition/fact in ${lang}" }
   ]
 }
-STRICT ZERO-ERROR RULES:
-1. ZERO HALLUCINATION: Base EVERY question, option, and explanation 100% STRICTLY on facts visibly written in the provided images/text. NEVER invent names, dates, or words.
-2. PAGE CITATION: For every quiz question, state the exact page number in "page" (use the textbook page number if visible, or the "PDF PAGE X" label).
-3. VERIFY ANSWER INDEX: Double-check that "answerIndex" (0=A, 1=B, 2=C, 3=D) points to the EXACT correct option, and that ONLY ONE option is correct.
-4. SKIP NON-STUDY PAGES: Ignore cover pages, copyright pages, or blank pages. If the selected pages have little study content, generate fewer questions rather than inventing facts.
-5. SINHALA ACCURACY: If output is Sinhala (සිංහල), use exact Sri Lankan textbook Sinhala spelling and terminology as written in the book.
-6. Generate up to 12 multiple-choice quiz questions and 4 flashcards per batch. IMPORTANT: Spread questions EVENLY across EVERY attached page (at least 2-3 questions from EACH page, never take all questions from only the first 1-2 pages). Keep explanations concise.${
+STRICT RULES:
+1. COVER EVERY SINGLE PAGE: You MUST read every attached page from first to last. Write short notes and keyPoints covering ALL pages, and create 3 MCQs from EACH page (e.g., 4 pages = 12 MCQs). Never stop after the first 1-2 pages.
+2. PAGE NUMBER: Read the "PDF PAGE X" stamp at the top of each image and put the exact page (e.g., "පිටුව 82") in the "page" field.
+3. ZERO HALLUCINATION: Base EVERY note, question, and option STRICTLY on the provided pages. Never mix up historical names or invent outside facts.
+4. SINHALA UNICODE ACCURACY: If output is Sinhala (සිංහල), use ONLY clean, standard Sinhala Unicode. NEVER output Hebrew, Korean, or broken characters. Copy exact textbook spellings.
+5. QUANTITY PER BATCH: Generate 12 detailed keyPoints (structured short notes), 12 multiple-choice questions (spread evenly across ALL pages), and 3 flashcards.${
+    hasText ? `\n\nStudy Material:\n${String(sourceText).slice(0, 12000)}` : ""
+  }`;
 
-  hasText ? `\n\nStudy Material:\n${String(sourceText).slice(0, 12000)}` : ""
-}`;
 
   const parts = [{ text: prompt }];
 
