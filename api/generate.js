@@ -43,8 +43,9 @@ STRICT ZERO-ERROR RULES:
 3. VERIFY ANSWER INDEX: Double-check that "answerIndex" (0=A, 1=B, 2=C, 3=D) points to the EXACT correct option, and that ONLY ONE option is correct.
 4. SKIP NON-STUDY PAGES: Ignore cover pages, copyright pages, or blank pages. If the selected pages have little study content, generate fewer questions rather than inventing facts.
 5. SINHALA ACCURACY: If output is Sinhala (සිංහල), use exact Sri Lankan textbook Sinhala spelling and terminology as written in the book.
-6. Generate up to 15 multiple-choice quiz questions and 15 flashcards. Keep explanations concise.${
-  hasText ? `\n\nStudy Material:\n${String(sourceText).slice(0, 25000)}` : ""
+6. Generate up to 12 multiple-choice quiz questions and 4 flashcards per batch. IMPORTANT: Spread questions EVENLY across EVERY attached page (at least 2-3 questions from EACH page, never take all questions from only the first 1-2 pages). Keep explanations concise.${
+
+  hasText ? `\n\nStudy Material:\n${String(sourceText).slice(0, 12000)}` : ""
 }`;
 
   const parts = [{ text: prompt }];
