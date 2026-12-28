@@ -44,7 +44,7 @@ STRICT RULES:
 2. PAGE NUMBER: Read the "PDF PAGE X" stamp at the top of each image and put the exact page (e.g., "පිටුව 82") in the "page" field.
 3. ZERO HALLUCINATION: Base EVERY note, question, and option STRICTLY on the provided pages. Never mix up historical names or invent outside facts.
 4. SINHALA UNICODE ACCURACY: If output is Sinhala (සිංහල), use ONLY clean, standard Sinhala Unicode. NEVER output Hebrew, Korean, or broken characters. Copy exact textbook spellings.
-5. QUANTITY PER BATCH: Generate 12 detailed keyPoints (structured short notes), 12 multiple-choice questions (spread evenly across ALL pages), and 3 flashcards.${
+5. QUANTITY PER BATCH: Generate 6 detailed keyPoints (structured short notes), 6 multiple-choice questions (3 from EACH page), and 2 flashcards.${
     hasText ? `\n\nStudy Material:\n${String(sourceText).slice(0, 12000)}` : ""
   }`;
 
