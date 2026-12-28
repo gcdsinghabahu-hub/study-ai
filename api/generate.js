@@ -61,7 +61,7 @@ STRICT ZERO-ERROR RULES:
         });
       }
     }
-  }
+  
 
          const models = [
       "gemini-3.8-flash",
