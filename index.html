@@ -65,6 +65,14 @@
           <input id="pdfInput" type="file" accept=".pdf"
             class="w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 bg-slate-950 border border-slate-700 rounded-xl p-1.5 cursor-pointer" />
           <p id="pdfStatus" class="text-xs text-slate-400 mt-1">No PDF selected yet (up to 15 pages).</p>
+                  <div id="pdfPageRangeBox" class="hidden mt-3 flex items-center gap-2 text-xs text-slate-300">
+          <span>Pages:</span>
+          <input type="number" id="pdfStartPage" min="1" value="1" class="w-16 px-2 py-1 rounded bg-slate-800 border border-slate-700 text-white text-center" />
+          <span>to</span>
+          <input type="number" id="pdfEndPage" min="1" value="10" class="w-16 px-2 py-1 rounded bg-slate-800 border border-slate-700 text-white text-center" />
+          <span id="pdfTotalPagesLabel" class="text-slate-400"></span>
+        </div>
+
         </div>
 
         <!-- Book Photos Upload (Up to 10 Pages) -->
@@ -216,22 +224,52 @@
       if (!file) return;
       const status = document.getElementById("pdfStatus");
       status.textContent = "Reading PDF...";
-      try {
+        try {
         const arrayBuffer = await file.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-        let fullText = "";
-        const maxPages = Math.min(pdf.numPages, 15);
-        for (let i = 1; i <= maxPages; i++) {
-          const page = await pdf.getPage(i);
-          const content = await page.getTextContent();
-          fullText += content.items.map(item => item.str).join(" ") + "\n";
-        }
-        extractedPdfText = fullText.trim();
-        status.textContent = `Loaded "${file.name}" (${pdf.numPages} pages, ${extractedPdfText.length} characters).`;
+        window.loadedPdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        window.loadedPdfName = file.name;
+        const total = window.loadedPdf.numPages;
+
+        document.getElementById("pdfPageRangeBox").classList.remove("hidden");
+        const startInput = document.getElementById("pdfStartPage");
+        const endInput = document.getElementById("pdfEndPage");
+        startInput.max = total;
+        endInput.max = total;
+        startInput.value = 1;
+        endInput.value = Math.min(total, 10);
+        document.getElementById("pdfTotalPagesLabel").textContent = `(Total: ${total} pages)`;
+
+        await extractPdfRange();
       } catch (err) {
         status.textContent = "Error reading PDF: " + err.message;
       }
+
     });
+        async function extractPdfRange() {
+      if (!window.loadedPdf) return;
+      const status = document.getElementById("pdfStatus");
+      const total = window.loadedPdf.numPages;
+      let start = parseInt(document.getElementById("pdfStartPage").value) || 1;
+      let end = parseInt(document.getElementById("pdfEndPage").value) || Math.min(total, 10);
+
+      if (start < 1) start = 1;
+      if (end > total) end = total;
+      if (start > end) end = start;
+
+      status.textContent = `Reading pages ${start} to ${end}...`;
+      let fullText = "";
+      for (let i = start; i <= end; i++) {
+        const page = await window.loadedPdf.getPage(i);
+        const content = await page.getTextContent();
+        fullText += content.items.map(item => item.str).join(" ") + "\n";
+      }
+      extractedPdfText = fullText.trim();
+      status.textContent = `Loaded "${window.loadedPdfName}" (Pages ${start}–${end} of ${total}, ${extractedPdfText.length} characters).`;
+    }
+
+    document.getElementById("pdfStartPage").addEventListener("change", extractPdfRange);
+    document.getElementById("pdfEndPage").addEventListener("change", extractPdfRange);
+
 
     // Compress image in browser so 10 photos stay fast & under Vercel's 4.5MB limit
     function compressImage(file) {
